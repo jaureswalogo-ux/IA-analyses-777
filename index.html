@@ -1,1 +1,264 @@
 HTML
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#071426">
+
+<title>IA ANALYSE 777</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif}
+
+header{background:#102844;padding:24px 15px;text-align:center;border-bottom:2px solid #19d99b}
+
+header h1{color:#19d99b;margin:0;font-size:27px}
+
+header p{color:#c8d7e8}
+
+.container{padding:15px;max-width:700px;margin:auto}
+
+.card{background:#122943;border:1px solid #294766;border-radius:13px;padding:15px;margin:15px 0}
+
+h2{color:#19d99b;font-size:19px}
+
+label{display:block;margin:12px 0 5px;color:#cbd9e9}
+
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #49617b;background:#071a30;color:white;font-size:16px}
+
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#19d99b;color:#062319;font-weight:bold;font-size:16px}
+
+.result{background:#071a30;border-radius:9px;padding:12px;margin-top:12px;line-height:1.7}
+
+.green{color:#19d99b;font-weight:bold}
+
+small{color:#a9bfd4}
+
+footer{text-align:center;padding:25px;color:#9db3c8}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>⚽ IA ANALYSE 777</h1>
+
+<p>Intelligence artificielle • Analyses football</p>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>📊 Tableau d'analyse</h2>
+
+<p>Analyse jusqu'à 5 matchs de football.</p>
+
+<p><small>Renseigne les moyennes de buts des deux équipes.</small></p>
+
+</div>
+
+<div id="matches"></div>
+
+<div class="card">
+
+<h2>🎯 Combinés de cotes</h2>
+
+<p>Entre les cotes de tes sélections.</p>
+
+<div id="oddsInputs"></div>
+
+<button onclick="calculateOdds()">Calculer les combinés</button>
+
+<div id="oddsResult" class="result">Les résultats apparaîtront ici.</div>
+
+</div>
+
+<div class="card">
+
+<h2>⚠️ Avertissement</h2>
+
+<p>Les pronostics sont des estimations statistiques. Aucun résultat ni gain n'est garanti. Joue de manière responsable.</p>
+
+</div>
+
+</div>
+
+<footer>IA ANALYSE 777 © 2026</footer>
+
+<script>
+
+const matches=document.getElementById("matches");
+
+for(let i=1;i<=5;i++){
+
+matches.innerHTML+=`
+
+<div class="card">
+
+<h2>⚽ Match ${i}</h2>
+
+<label>Championnat</label>
+
+<input id="league${i}" placeholder="Ex : Premier League">
+
+<label>Équipe à domicile</label>
+
+<input id="home${i}" placeholder="Nom de l'équipe">
+
+<label>Équipe à l'extérieur</label>
+
+<input id="away${i}" placeholder="Nom de l'équipe">
+
+<label>Moyenne de buts à domicile</label>
+
+<input id="hg${i}" type="number" min="0" max="10" step="0.1" placeholder="Ex : 1.8">
+
+<label>Moyenne de buts à l'extérieur</label>
+
+<input id="ag${i}" type="number" min="0" max="10" step="0.1" placeholder="Ex : 1.2">
+
+<button onclick="analyse(${i})">Analyser le match ${i}</button>
+
+<div id="result${i}" class="result">En attente des statistiques.</div>
+
+</div>`;
+
+}
+
+const oddsInputs=document.getElementById("oddsInputs");
+
+for(let i=1;i<=5;i++){
+
+oddsInputs.innerHTML+=`<label>Cote du match ${i}</label><input class="odd" type="number" min="1.01" step="0.01" placeholder="Ex : 1.50">`;
+
+}
+
+function factorial(n){
+
+let f=1;
+
+for(let j=2;j<=n;j++)f*=j;
+
+return f;
+
+}
+
+function poisson(lambda,k){
+
+return Math.exp(-lambda)*Math.pow(lambda,k)/factorial(k);
+
+}
+
+function analyse(i){
+
+const home=document.getElementById("home"+i).value.trim();
+
+const away=document.getElementById("away"+i).value.trim();
+
+const hg=parseFloat(document.getElementById("hg"+i).value);
+
+const ag=parseFloat(document.getElementById("ag"+i).value);
+
+const league=document.getElementById("league"+i).value.trim();
+
+const out=document.getElementById("result"+i);
+
+if(!home||!away||!Number.isFinite(hg)||!Number.isFinite(ag)||hg<0||ag<0||hg>10||ag>10){
+
+out.innerHTML="⚠️ Remplis correctement les deux équipes et leurs moyennes de buts.";
+
+return;
+
+}
+
+let win=0,draw=0,lose=0,btts=0,over=0,best=-1,score="";
+
+for(let h=0;h<=8;h++){
+
+for(let a=0;a<=8;a++){
+
+const p=poisson(hg,h)*poisson(ag,a);
+
+if(h>a)win+=p;
+
+else if(h===a)draw+=p;
+
+else lose+=p;
+
+if(h>0&&a>0)btts+=p;
+
+if(h+a>=3)over+=p;
+
+if(p>best){best=p;score=h+" - "+a;}
+
+}
+
+}
+
+const outcomes=[
+
+{n:"Victoire "+home,p:win},
+
+{n:"Match nul",p:draw},
+
+{n:"Victoire "+away,p:lose}
+
+].sort((a,b)=>b.p-a.p);
+
+out.innerHTML=`
+
+<strong>${home} - ${away}</strong><br>
+
+<small>${league||"Championnat non précisé"}</small><br>
+
+<span class="green">Score estimé : ${score}</span><br>
+
+${outcomes.map(x=>x.n+" : "+(x.p*100).toFixed(1)+"%").join("<br>")}
+
+<br>Les deux équipes marquent : ${(btts*100).toFixed(1)}%
+
+<br>Plus de 2,5 buts : ${(over*100).toFixed(1)}%
+
+<br><small>Estimation basée sur les statistiques saisies, sans données en direct.</small>`;
+
+}
+
+function calculateOdds(){
+
+const values=[...document.querySelectorAll(".odd")].map(x=>x.value.trim()===""?null:Number(x.value));
+
+const out=document.getElementById("oddsResult");
+
+if(values.some(x=>x===null||!Number.isFinite(x)||x<=1)){
+
+out.innerHTML="⚠️ Renseigne les cinq cotes, toutes supérieures à 1.";
+
+return;
+
+}
+
+const cote3=values.slice(0,3).reduce((a,b)=>a*b,1);
+
+const cote5=values.reduce((a,b)=>a*b,1);
+
+out.innerHTML=`
+
+Cote combinée des 3 premiers matchs : <span class="green">${cote3.toFixed(2)}</span><br>
+
+Cote combinée des 5 matchs : <span class="green">${cote5.toFixed(2)}</span><br>
+
+<small>Calcul des cotes, sans garantie de gain.</small>`;
